@@ -1,45 +1,18 @@
-MktoForms2.whenReady(function (form) {
+<?php
+/**
+ * MKTO_Autofill: WordPress AJAX handler for Marketo lead lookup
+ *
+ * Receives the _mkto_trk cookie value from mkto-autofill.js, requests
+ * a Marketo REST access token, looks up the lead by cookie, and
+ * returns email, firstName, lastName, company, phone, and title as JSON.
+ *
+ * Replace the Marketo instance host, client_id, and client_secret
+ * before use. Keep credentials on the server.
+ *
+ * Author: Christopher Gray
+ * License: MIT
+ */
 
-    var value = readCookie('_mkto_trk');    
-
-    if (readCookie('_mkto_trk')) {      
-
-      $.post( theme_ajax_object.ajax_url, {
-
-          action: "marketo_api",
-
-          value: value
-
-        }, function( response ) {
-
-          console.log(response);
-
-          var marketovalues = JSON.parse(response);
-
-          var prefill = {
-
-            "Email" : marketovalues.email,
-
-            "FirstName" : marketovalues.firstName,
-
-            "LastName" : marketovalues.lastName,
-
-            "Company" : marketovalues.company,
-
-            "Phone" : marketovalues.phone,
-
-            "Title" : marketovalues.title
-
-          };
-
-          form.vals(prefill);
-
-      });
-
-    }
-
-  });
-and here is the PHP for the ajax call (I replaced the client_id/secret here with "asdfasdfasdfasdf" for security):
 add_action( 'wp_ajax_marketo_api', 'marketo_api_handler' );
 
 add_action( 'wp_ajax_nopriv_marketo_api', 'marketo_api_handler' );

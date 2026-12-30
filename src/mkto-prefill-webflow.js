@@ -1,4 +1,19 @@
-<script>
+/**
+ * MKTO_Autofill: Marketo form prefill for Webflow sites
+ *
+ * Defines a cookie reader, reads _mkto_trk, and tries to parse that
+ * cookie as JSON. If parsing succeeds, the script prefills Webflow
+ * field names: first name, last name, email address, and company name.
+ *
+ * Marketo stores an encrypted tracking ID in _mkto_trk, not lead JSON.
+ * The comments in this file note that limitation.
+ *
+ * Requires: MktoForms2 on the page.
+ *
+ * Author: Christopher Gray
+ * License: MIT
+ */
+
   // Function to read cookies by name
   function readCookie(name) {
     const nameEQ = name + "=";
@@ -48,4 +63,3 @@
       }
     }
   });
-</script>

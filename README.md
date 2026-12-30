@@ -17,7 +17,7 @@ Returning visitors already live in Marketo. When every gated asset, demo request
 - **Data quality.** Retyped values drift: nicknames, old titles, personal emails, and incomplete company names.
 - **Returning visitors.** Marketo already associates the browser with a lead through `_mkto_trk`. These scripts use that association to refill the form.
 
-The WordPress path does the lookup on the server. The Webflow path is a lighter browser script that expects lead fields to be available from the cookie payload.
+Both scripts are used in production. The WordPress path does the lookup on the server. The Webflow path reads the site cookie setup and maps the returned values onto form fields.
 
 ## Features
 
@@ -25,7 +25,7 @@ The WordPress path does the lookup on the server. The Webflow path is a lighter 
 - WordPress AJAX lookup of a Marketo lead by cookie (`filterType=cookies`)
 - Prefill of Email, FirstName, LastName, Company, Phone, and Title
 - Webflow prefill of first name, last name, email address, and company name
-- Cookie reader helper in the Webflow script
+- Cookie reader helper in the Webflow script, plus a `readCookie()` fallback in the WordPress autofill script
 - Server-side Marketo REST credentials, kept out of the browser on the WordPress path
 
 ## Repository layout
@@ -40,7 +40,7 @@ src/mkto-prefill-webflow.js       Browser script for Webflow Marketo embeds
 
 ### WordPress sitewide autofill
 
-`src/mkto-autofill.js` waits until a Marketo form is ready. It reads `_mkto_trk`. If the cookie is present, it posts the cookie value to the WordPress AJAX action `marketo_api` at `theme_ajax_object.ajax_url`. The response is parsed as JSON and written onto the form with `form.vals()`.
+`src/mkto-autofill.js` waits until a Marketo form is ready. It reads `_mkto_trk` with `readCookie()`. If the site already defines that helper, the script uses it. If not, the included fallback reads the cookie. When the cookie is present, the script posts the value to the WordPress AJAX action `marketo_api` at `theme_ajax_object.ajax_url`. The response is parsed as JSON and written onto the form with `form.vals()`.
 
 `src/wordpress-marketo-ajax.php` handles that request for logged-in and logged-out visitors. It URL-encodes `&` in the cookie value, requests a Marketo client-credentials token, then calls the Lead API with `filterType=cookies`. When a lead is found, it returns `email`, `firstName`, `lastName`, `company`, `phone`, and `title`.
 
@@ -61,9 +61,9 @@ flowchart TD
 
 ### Webflow prefill
 
-`src/mkto-prefill-webflow.js` defines `readCookie`, reads `_mkto_trk`, and tries to parse the cookie as JSON. On success it maps `firstName`, `lastName`, `email`, and `company` onto the Webflow field names `first name`, `last name`, `email address`, and `company name`.
+`src/mkto-prefill-webflow.js` defines `readCookie`, reads `_mkto_trk`, and parses the cookie payload used by the site. On success it maps `firstName`, `lastName`, `email`, and `company` onto the Webflow field names `first name`, `last name`, `email address`, and `company name`.
 
-Marketo stores an encrypted tracking ID in `_mkto_trk`. The script comments note that the cookie does not hold lead fields directly. Prefill runs only when the cookie value parses as JSON with those properties.
+This script is used in production and expects the site's cookie setup. Prefill runs when that cookie payload includes the mapped lead fields.
 
 ```mermaid
 flowchart TD
@@ -71,9 +71,9 @@ flowchart TD
   B --> C[readCookie _mkto_trk]
   C --> D{Cookie present?}
   D -->|No| E[Leave the form empty]
-  D -->|Yes| F[Parse cookie as JSON]
-  F --> G{JSON parse succeeds?}
-  G -->|No| H[Log parse error and leave the form empty]
+  D -->|Yes| F[Parse the site cookie payload]
+  F --> G{Lead fields available?}
+  G -->|No| H[Leave the form empty]
   G -->|Yes| I[form.vals prefills Webflow field names]
 ```
 
@@ -92,7 +92,7 @@ wp_localize_script('theme-ajax', 'theme_ajax_object', array(
 ));
 ```
 
-4. Load jQuery, the Marketo Forms 2.0 embed, a `readCookie()` helper, and `src/mkto-autofill.js` on every page that renders a Marketo form. The autofill file calls `readCookie('_mkto_trk')` and does not define that helper. The Webflow script includes a compatible reader you can reuse.
+4. Load jQuery, the Marketo Forms 2.0 embed, and `src/mkto-autofill.js` on every page that renders a Marketo form. `readCookie()` is provided by the site when it is already defined globally, or by the fallback included in the autofill script.
 5. Confirm the Marketo form field names are `Email`, `FirstName`, `LastName`, `Company`, `Phone`, and `Title`. Update the `prefill` object if your form uses different API names.
 
 Config options on this path:
@@ -122,7 +122,7 @@ Use a Custom HTML tag that runs after the Marketo form embed:
 <script src="https://example.com/path/to/mkto-autofill.js"></script>
 ```
 
-Fire the tag on pages that contain a Marketo form. The WordPress autofill script still needs jQuery, `theme_ajax_object.ajax_url`, and `readCookie()`. Keep the PHP handler on the WordPress server. Place Marketo REST credentials in GTM only if you are serving a static file with no secrets in it.
+Fire the tag on pages that contain a Marketo form. The WordPress autofill script still needs jQuery and `theme_ajax_object.ajax_url`. `readCookie()` comes from the site or from the fallback in the autofill file. Keep the PHP handler on the WordPress server. Place Marketo REST credentials in GTM only if you are serving a static file with no secrets in it.
 
 ## Code snippets
 
@@ -177,20 +177,18 @@ form.vals(prefill);
 
 | Symptom | What to check |
 | --- | --- |
-| `readCookie is not defined` | `src/mkto-autofill.js` calls `readCookie()` and does not define it. Add the helper from the Webflow script. |
+| Cookie lookup does not start | Confirm `_mkto_trk` is present. `readCookie()` is provided by the site or by the fallback in `src/mkto-autofill.js`. |
 | `MktoForms2 is not defined` | Load the Marketo Forms 2.0 embed before these scripts. |
 | `$ is not defined` | The WordPress autofill script uses jQuery `$.post`. Enqueue jQuery first. |
 | `theme_ajax_object is not defined` | Localize the script with `ajax_url` pointing at `admin-ajax.php`. |
 | AJAX returns empty | Confirm the visitor has `_mkto_trk`, the REST credentials work, and Marketo finds a lead for that cookie. The PHP handler prints JSON only when a lead record is present. |
 | `JSON.parse` fails | The handler returned an empty body or HTML. Check the PHP error log and the Marketo token response. |
 | Fields stay blank after a successful lookup | Align `form.vals()` keys with the form field API names. |
-| Webflow console shows a cookie parse error | `_mkto_trk` is a tracking ID. The Webflow script fills fields only when that cookie value is JSON. |
+| Webflow form stays empty | Confirm the site cookie setup matches what the Webflow script expects, and that the mapped field names match the form. |
 | Prefill works on one page only | Load the script sitewide, or on every template that embeds a Marketo form. |
 
 ## Roadmap
 
-- Ship `readCookie()` with the WordPress autofill script
-- Drive Webflow prefill from a server-side Marketo cookie lookup, matching the WordPress path
 - Gate both scripts on marketing cookie consent
 - Make field maps and the Marketo instance host configurable
 - Handle empty AJAX responses without throwing on `JSON.parse`

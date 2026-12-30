@@ -7,12 +7,28 @@
  * JSON. The script then prefills Email, FirstName, LastName, Company,
  * Phone, and Title on the form.
  *
- * Requires: MktoForms2, jQuery, a readCookie() helper, and the
- * WordPress handler in wordpress-marketo-ajax.php.
+ * Requires: MktoForms2, jQuery, and the WordPress handler in
+ * wordpress-marketo-ajax.php. readCookie() is used from the site
+ * when it is already defined. This file includes a fallback helper
+ * so it can also run standalone.
  *
  * Author: Christopher Gray
  * License: MIT
  */
+
+if (typeof readCookie !== 'function') {
+  readCookie = function (name) {
+    var nameEQ = name + '=';
+    var ca = document.cookie.split(';');
+    for (var i = 0; i < ca.length; i++) {
+      var c = ca[i].trim();
+      if (c.indexOf(nameEQ) === 0) {
+        return c.substring(nameEQ.length, c.length);
+      }
+    }
+    return null;
+  };
+}
 
 MktoForms2.whenReady(function (form) {
 

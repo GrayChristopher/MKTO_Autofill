@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harborline demo request</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">Harborline</div>
+      <nav>
+        <span>Product</span>
+        <span>Customers</span>
+        <span>Request a demo</span>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section>
+        <p class="kicker">Product demo</p>
+        <h1>See how Harborline maps campaign influence.</h1>
+        <p class="lede">Book a 30-minute walkthrough with the team. If this browser already belongs to a known lead, the form fills before anyone starts typing.</p>
+        <ul class="points">
+          <li>Embedded Marketo form on a standard landing page</li>
+          <li>Known visitors skip retyping name, email, and company</li>
+          <li>Submitted records stay aligned with the Marketo lead</li>
+        </ul>
+      </section>
+
+      <section class="form-card">
+        <h2>Request a demo</h2>
+        <p class="form-note">Tell us where to send the calendar hold.</p>
+        <p class="visitor-state" id="visitor-state">First visit. No tracking cookie.</p>
+
+        <form class="mktoForm" id="mktoForm_demo" novalidate>
+          <div class="mktoFormRow">
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="FirstName">First Name</label>
+              <input class="mktoField" id="FirstName" name="FirstName" type="text" autocomplete="given-name">
+            </div>
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="LastName">Last Name</label>
+              <input class="mktoField" id="LastName" name="LastName" type="text" autocomplete="family-name">
+            </div>
+          </div>
+
+          <div class="mktoFormRow full">
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="Email">Email Address</label>
+              <input class="mktoField" id="Email" name="Email" type="email" autocomplete="email">
+            </div>
+          </div>
+
+          <div class="mktoFormRow full">
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="Company">Company</label>
+              <input class="mktoField" id="Company" name="Company" type="text" autocomplete="organization">
+            </div>
+          </div>
+
+          <div class="mktoFormRow">
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="Phone">Phone Number</label>
+              <input class="mktoField" id="Phone" name="Phone" type="tel" autocomplete="tel">
+            </div>
+            <div class="mktoFieldDescriptor">
+              <label class="mktoLabel" for="Title">Job Title</label>
+              <input class="mktoField" id="Title" name="Title" type="text" autocomplete="organization-title">
+            </div>
+          </div>
+
+          <div class="mktoButtonRow">
+            <button class="mktoButton" type="submit">Request demo</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <p class="demo-foot">
+      Local demo only. Marketo Forms 2.0, jQuery <code>$.post</code>, and the WordPress AJAX lookup are stubbed.
+      The page loads the production file <code>src/mkto-autofill.js</code>. Lead values are fictional.
+      Add <code>?visit=returning</code> to set a fake <code>_mkto_trk</code> cookie and run the prefill.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var visit = params.get('visit') || 'first';
+      var cookieName = '_mkto_trk';
+      var demoCookie = 'id:000-DEMO-000&token:_mch-demo.local-0000000000000-00000';
+
+      if (visit === 'returning') {
+        document.cookie = cookieName + '=' + demoCookie + '; path=/';
+      } else {
+        document.cookie = cookieName + '=; Max-Age=0; path=/';
+      }
+
+      var state = document.getElementById('visitor-state');
+      if (visit === 'returning') {
+        state.textContent = 'Returning visitor. _mkto_trk is present.';
+        state.classList.add('is-returning');
+      }
+
+      window.theme_ajax_object = {
+        ajax_url: '/demo/ajax?delay=' + (params.get('delay') || '700')
+      };
+
+      document.querySelector('form.mktoForm').addEventListener('mkto-prefill', function () {
+        document.querySelector('form.mktoForm').classList.add('is-prefilled');
+        state.textContent = 'Returning visitor. Known lead fields filled from the lookup.';
+      });
+
+      document.querySelector('form.mktoForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+      });
+    })();
+  </script>
+  <script src="forms2-stub.js"></script>
+  <script src="jquery-stub.js"></script>
+  <script src="../src/mkto-autofill.js"></script>
+</body>
+</html>

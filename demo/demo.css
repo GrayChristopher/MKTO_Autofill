@@ -1,0 +1,239 @@
+:root {
+  --ink: #1c2430;
+  --muted: #5b6675;
+  --line: #d7dde6;
+  --paper: #f4f1ea;
+  --card: #ffffff;
+  --navy: #1b3a4b;
+  --accent: #c45c26;
+  --accent-dark: #9d4719;
+  --filled: #eef6f1;
+  --filled-line: #8fb39a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.page {
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  background: var(--navy);
+  color: #f7f4ee;
+}
+
+.brand {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+  color: #d5dee6;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 40px 28px;
+}
+
+.kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 34em;
+}
+
+.points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  position: relative;
+  padding: 8px 0 8px 18px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(28, 36, 48, 0.08);
+  padding: 28px 28px 24px;
+}
+
+.form-card h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.form-note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.visitor-state {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: #f7f8fa;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.visitor-state.is-returning {
+  border-color: #c9d7cc;
+  background: #f3f8f4;
+  color: #2d5a3c;
+}
+
+.mktoForm {
+  width: 100% !important;
+}
+
+.mktoFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mktoFormRow.full {
+  grid-template-columns: 1fr;
+}
+
+.mktoFieldDescriptor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mktoLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.mktoField {
+  width: 100%;
+  height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #c5ced8;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.mktoField:focus {
+  outline: 2px solid #1b3a4b;
+  outline-offset: 1px;
+}
+
+.mktoForm.is-prefilled .mktoField {
+  background: var(--filled);
+  border-color: var(--filled-line);
+}
+
+.mktoButtonRow {
+  margin-top: 8px;
+}
+
+.mktoButton {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mktoButton:hover {
+  background: var(--accent-dark);
+}
+
+.demo-foot {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 40px 40px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.demo-foot code {
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 32px 20px;
+  }
+
+  .topbar,
+  .demo-foot {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+}

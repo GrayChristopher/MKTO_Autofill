@@ -8,6 +8,29 @@ Prefill embedded Marketo forms for returning visitors so they type less, convert
 
 Marketing ops toolkit for two common Marketo form setups: a WordPress sitewide autofill that looks up a known lead from the `_mkto_trk` cookie, and a Webflow prefill script that reads the same cookie and maps values onto form fields.
 
+![Returning visitor form fills from a known Marketo lead](docs/returning-visitor-prefill.gif)
+
+A returning visitor with `_mkto_trk` lands on an empty demo request form. The lookup fills name, email, company, phone, and title.
+
+| Before | After |
+| --- | --- |
+| ![Empty Marketo form for a returning visitor](docs/prefill-before.png) | ![Marketo form prefilled from the known lead](docs/prefill-after.png) |
+
+The same visit, captured from the local demo: cookie present and fields empty, then the known lead written onto the form.
+
+```mermaid
+flowchart LR
+  Cookie["_mkto_trk cookie"] --> Script["mkto-autofill.js"]
+  Script --> Ajax["WordPress AJAX marketo_api"]
+  Ajax --> Token["Marketo identity token"]
+  Token --> Lookup["Lead lookup by cookie"]
+  Lookup --> Lead["email, firstName, lastName, company, phone, title"]
+  Lead --> Vals["form.vals()"]
+  Vals --> Fields["Email, FirstName, LastName, Company, Phone, Title"]
+```
+
+Cookie to form fields on the WordPress path. The browser posts the tracking cookie, the server looks up the lead, and the form receives the mapped values.
+
 ## Why this exists
 
 Returning visitors already live in Marketo. When every gated asset, demo request, and contact form still asks for name, email, company, phone, and title, three problems show up at once:
@@ -34,7 +57,19 @@ Both scripts are used in production. The WordPress path does the lookup on the s
 src/mkto-autofill.js              Browser script for WordPress Marketo embeds
 src/wordpress-marketo-ajax.php    WordPress AJAX handler and Marketo REST lookup
 src/mkto-prefill-webflow.js       Browser script for Webflow Marketo embeds
+demo/                             Local page with a stubbed Marketo form
+docs/                             Prefill captures used in this README
 ```
+
+## Local demo
+
+`demo/index.html` loads `src/mkto-autofill.js` against a mock Marketo form. Forms 2.0, jQuery `$.post`, and the WordPress AJAX lookup are stubbed. Lead values are fictional. No Munchkin ID or live Marketo instance is used.
+
+```bash
+node demo/serve.js
+```
+
+Open `http://127.0.0.1:4173/demo/?visit=returning` to set a fake `_mkto_trk` cookie and watch the form fill. Open `http://127.0.0.1:4173/demo/` for a first visit with an empty form.
 
 ## How each script works
 
